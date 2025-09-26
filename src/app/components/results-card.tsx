@@ -2,8 +2,6 @@
 
 import * as React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { PieChart, Pie, Cell, LabelList } from 'recharts';
 import { Button } from '@/components/ui/button';
 import { Lightbulb, Loader2, PieChart as PieChartIcon } from 'lucide-react';
 import {
@@ -43,21 +41,6 @@ export default function ResultsCard({
   const [aiExplanation, setAiExplanation] = React.useState<string | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
   const { toast } = useToast();
-
-  const chartData = React.useMemo(
-    () => [
-      { name: 'Principal Amount', value: principal, fill: 'var(--chart-1)' },
-      { name: 'Total Interest', value: totalInterest, fill: 'var(--chart-2)' },
-    ],
-    [principal, totalInterest]
-  );
-
-  const chartConfig = {
-    principal: { label: 'Principal', color: 'hsl(var(--chart-1))' },
-    interest: { label: 'Interest', color: 'hsl(var(--chart-2))' },
-  };
-
-  const total = principal + totalInterest;
 
   const handleGetExplanation = async () => {
     setIsDialogOpen(true);
@@ -107,33 +90,12 @@ export default function ResultsCard({
                 {formatCurrency(totalInterest)}
               </p>
             </div>
-          </div>
-          <div className="h-[200px] w-full">
-            <ChartContainer config={chartConfig} className="mx-auto aspect-square h-full">
-              <PieChart>
-                <ChartTooltip
-                  cursor={false}
-                  content={
-                    <ChartTooltipContent
-                      hideLabel
-                      formatter={value => formatCurrency(Number(value))}
-                    />
-                  }
-                />
-                <Pie data={chartData} dataKey="value" nameKey="name" innerRadius={60} strokeWidth={2}>
-                  {chartData.map(entry => (
-                    <Cell key={entry.name} fill={entry.fill} />
-                  ))}
-                  <LabelList
-                    dataKey="name"
-                    position="outside"
-                    offset={10}
-                    className="fill-foreground text-xs"
-                    formatter={(value: string) => value.split(' ')[0]}
-                  />
-                </Pie>
-              </PieChart>
-            </ChartContainer>
+             <div className="rounded-lg border bg-card p-4">
+              <p className="text-sm text-muted-foreground">Principal Amount</p>
+              <p className="font-headline text-2xl font-bold">
+                {formatCurrency(principal)}
+              </p>
+            </div>
           </div>
           <div className="text-center">
             <Button onClick={handleGetExplanation} disabled={isLoading}>
