@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Calculator } from 'lucide-react';
 import ResultsCard from './results-card';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 const formSchema = z.object({
   principal: z.coerce.number().min(1000, { message: 'Principal must be at least ₹1,000.' }),
@@ -36,6 +37,7 @@ interface CalculationResult {
 export default function FdCalculator() {
   const [result, setResult] = React.useState<CalculationResult | null>(null);
   const [isResultVisible, setIsResultVisible] = React.useState(false);
+  const [formValues, setFormValues] = React.useState<FormValues | null>(null);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -48,37 +50,18 @@ export default function FdCalculator() {
     mode: 'onChange',
   });
 
-  const watchedValues = form.watch();
+  const onSubmit = (values: FormValues) => {
+    const { principal, rate, years, compoundingFrequency } = values;
+    const n = parseInt(compoundingFrequency, 10);
+    const r = rate / 100;
 
-  React.useEffect(() => {
-    const calculate = (values: FormValues) => {
-      const parsed = formSchema.safeParse(values);
-      if (parsed.success) {
-        const { principal, rate, years, compoundingFrequency } = parsed.data;
-        const n = parseInt(compoundingFrequency, 10);
-        const r = rate / 100;
+    const maturityAmount = principal * Math.pow(1 + r / n, n * years);
+    const totalInterest = maturityAmount - principal;
 
-        const maturityAmount = principal * Math.pow(1 + r / n, n * years);
-        const totalInterest = maturityAmount - principal;
-
-        setResult({ maturityAmount, totalInterest });
-        setIsResultVisible(true);
-      } else {
-        setResult(null);
-        setIsResultVisible(false);
-      }
-    };
-
-    const subscription = form.watch(values => calculate(values as FormValues));
-
-    if (!form.formState.isDirty) {
-      calculate(form.getValues());
-    }
-
-    return () => subscription.unsubscribe();
-  }, [form]);
-
-  const onSubmit = (values: FormValues) => {};
+    setResult({ maturityAmount, totalInterest });
+    setFormValues(values);
+    setIsResultVisible(true);
+  };
 
   const compoundingFrequencyOptions = {
     '1': 'Annually',
@@ -145,7 +128,7 @@ export default function FdCalculator() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Compounding Frequency</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValuechange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select compounding frequency" />
@@ -163,6 +146,10 @@ export default function FdCalculator() {
                   </FormItem>
                 )}
               />
+               <Button type="submit" className="w-full" size="lg">
+                <Calculator className="mr-2" />
+                Calculate
+              </Button>
             </form>
           </Form>
         </CardContent>
@@ -175,19 +162,19 @@ export default function FdCalculator() {
             isResultVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
           )}
         >
-          {result && (
+          {result && formValues && (
             <ResultsCard
-              principal={watchedValues.principal || 0}
+              principal={formValues.principal}
               totalInterest={result.totalInterest}
               maturityAmount={result.maturityAmount}
               formValues={{
-                fdAmount: watchedValues.principal || 0,
-                interestRate: watchedValues.rate || 0,
-                period: watchedValues.years || 0,
+                fdAmount: formValues.principal,
+                interestRate: formValues.rate,
+                period: formValues.years,
                 compoundingFrequency:
                   compoundingFrequencyOptions[
-                    watchedValues.compoundingFrequency as keyof typeof compoundingFrequencyOptions
-                  ] || 'Quarterly',
+                    formValues.compoundingFrequency as keyof typeof compoundingFrequencyOptions
+                  ],
               }}
             />
           )}
@@ -196,7 +183,7 @@ export default function FdCalculator() {
           <div className="absolute inset-0">
             <Card className="flex h-full flex-1 items-center justify-center rounded-lg border-dashed bg-muted/30">
               <div className="text-center text-muted-foreground">
-                <p>Your results will appear here.</p>
+                <p>Enter your details and click Calculate.</p>
               </div>
             </Card>
           </div>
