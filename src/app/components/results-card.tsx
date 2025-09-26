@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { PieChart, Pie, Cell } from 'recharts';
+import { PieChart, Pie, Cell, LabelList } from 'recharts';
 import { Button } from '@/components/ui/button';
 import { Lightbulb, Loader2, PieChart as PieChartIcon } from 'lucide-react';
 import {
@@ -124,6 +124,13 @@ export default function ResultsCard({
                   {chartData.map(entry => (
                     <Cell key={entry.name} fill={entry.fill} />
                   ))}
+                  <LabelList
+                    dataKey="name"
+                    position="outside"
+                    offset={10}
+                    className="fill-foreground text-xs"
+                    formatter={(value: string) => value.split(' ')[0]}
+                  />
                 </Pie>
               </PieChart>
             </ChartContainer>
