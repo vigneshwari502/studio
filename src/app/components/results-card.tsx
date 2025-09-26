@@ -47,14 +47,14 @@ export default function ResultsCard({
   const chartData = React.useMemo(
     () => [
       { name: 'Principal Amount', value: principal, fill: 'var(--chart-1)' },
-      { name: 'Total Interest', value: totalInterest, fill: 'var(--chart-3)' },
+      { name: 'Total Interest', value: totalInterest, fill: 'var(--chart-2)' },
     ],
     [principal, totalInterest]
   );
 
   const chartConfig = {
     principal: { label: 'Principal', color: 'hsl(var(--chart-1))' },
-    interest: { label: 'Interest', color: 'hsl(var(--chart-3))' },
+    interest: { label: 'Interest', color: 'hsl(var(--chart-2))' },
   };
 
   const total = principal + totalInterest;
