@@ -14,6 +14,12 @@ import {
 import { getAiExplanation } from '@/app/actions';
 import type { ExplainFdCalculationInput } from '@/ai/flows/explain-fd-calculation';
 import { useToast } from '@/hooks/use-toast';
+import { PieChart, Pie, Cell, Tooltip } from 'recharts';
+import {
+  ChartContainer,
+  ChartTooltipContent,
+  ChartConfig,
+} from '@/components/ui/chart';
 
 interface ResultsCardProps {
   principal: number;
@@ -30,6 +36,17 @@ const formatCurrency = (value: number) => {
     maximumFractionDigits: 2,
   }).format(value);
 };
+
+const chartConfig = {
+  principal: {
+    label: 'Principal',
+    color: 'hsl(var(--chart-1))',
+  },
+  interest: {
+    label: 'Interest',
+    color: 'hsl(var(--chart-2))',
+  },
+} satisfies ChartConfig;
 
 export default function ResultsCard({
   principal,
@@ -66,6 +83,11 @@ export default function ResultsCard({
     setIsLoading(false);
   };
 
+  const chartData = [
+    { name: 'Principal', value: principal, fill: 'var(--color-principal)' },
+    { name: 'Interest', value: totalInterest, fill: 'var(--color-interest)' },
+  ];
+
   return (
     <>
       <Card className="shadow-lg">
@@ -77,6 +99,59 @@ export default function ResultsCard({
           <CardDescription>Your estimated returns after the deposit period.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
+          <ChartContainer
+            config={chartConfig}
+            className="mx-auto aspect-square max-h-[250px]"
+          >
+            <PieChart>
+              <Tooltip
+                cursor={false}
+                content={<ChartTooltipContent hideLabel />}
+              />
+              <Pie
+                data={chartData}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                outerRadius={80}
+                innerRadius={50}
+                labelLine={false}
+                label={({
+                  cx,
+                  cy,
+                  midAngle,
+                  innerRadius,
+                  outerRadius,
+                  percent,
+                  index,
+                }) => {
+                  const RADIAN = Math.PI / 180;
+                  const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+                  const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                  const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+                  return (
+                    <text
+                      x={x}
+                      y={y}
+                      fill="white"
+                      textAnchor={x > cx ? 'start' : 'end'}
+                      dominantBaseline="central"
+                      className="text-xs font-bold"
+                    >
+                      {chartData[index].name}
+                    </text>
+                  );
+                }}
+              >
+                {chartData.map((entry) => (
+                  <Cell key={`cell-${entry.name}`} fill={entry.fill} />
+                ))}
+              </Pie>
+            </PieChart>
+          </ChartContainer>
+
           <div className="grid grid-cols-1 gap-4 text-center">
             <div className="rounded-lg border bg-card p-4">
               <p className="text-sm text-muted-foreground">Maturity Amount</p>
